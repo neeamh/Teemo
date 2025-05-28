@@ -1,14 +1,21 @@
 import Logo from "@/components/Logo";
-import Link from "next/link";
+import LogoutButton from "@/components/ui/LogoutButton";
+import {getUser} from "@/lib/actions/auth";
 
-export default function AppNav() {
+export default async function AppNav() {
+  const { image, name } = await getUser();
+  
   return (
     <header className="w-full p-4 border-b border-gray-200">
       <nav className="flex items-center justify-between">
-        <Logo/>
-        <ul className="flex gap-8">
-          <li><Link href="/sign-in">Sign In</Link></li>
-          <li><Link href="/register">Register</Link></li>
+        <Logo href="/dashboard" />
+        <ul className="flex gap-8 items-center">
+          <li>
+            <LogoutButton>Logout</LogoutButton>
+          </li>
+          <li>
+            <img src={image} alt={name} width={40} height={40} className="rounded-full" />
+          </li>
         </ul>
       </nav>
     </header>

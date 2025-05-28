@@ -1,8 +1,11 @@
-export default function DashboardPage() {
+import {getUser} from "@/lib/actions/auth";
+
+export default async function DashboardPage() {
+  const { name } = await getUser();
   
   return (
     <div>
-      Dashboard Page
+      User name: {name}
     </div>
   );
 }
