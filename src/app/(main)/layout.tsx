@@ -5,7 +5,9 @@ export default function AppLayout({children} : {children:React.ReactNode}) {
   return (
     <>
       <AppNav />
-      {children}
+      <main className="p-4">
+        {children}
+      </main>
     </>
   );
 }

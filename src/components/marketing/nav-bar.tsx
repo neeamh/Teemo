@@ -25,7 +25,7 @@ export default async function NavBar() {
             (
               <li>
                 <Link href="/dashboard">
-                  <img src={user.image} alt={user.name} width={40} height={40} className="rounded-full" />
+                  <img src={user.image as string} alt={user.name as string} width={40} height={40} className="rounded-full" />
                 </Link>
               </li>
             ) :
