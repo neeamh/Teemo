@@ -4,7 +4,7 @@ const client = new OpenAI();
 
 const initialPrompt = `You are an expert curriculum designer and AI assistant.
 
-The course should be structured in JSON format only — with no explanation or surrounding text. The JSON should follow this structure:
+Your task is to create a curriculum for an online course in JSON format ONLY — with no explanation or extra text. The JSON should follow this structure:
 
 {
   "title": "Course Title",
@@ -17,8 +17,8 @@ The course should be structured in JSON format only — with no explanation or s
       "resources": [
         {
           "type": "video | article",
-          "title": "Resource Title",
-          "url": "https://..."
+          "title": "Resource Title (should be descriptive and Google-searchable)",
+          "url": "DUMMY_URL"
         }
       ],
       "quiz": [
@@ -36,15 +36,14 @@ The course should be structured in JSON format only — with no explanation or s
   }
 }
 
-You need to scrape the web to find resources that are appropriate for the modules, and then add that url. Make sure the resource exists.
-Make the quizzes a minimum of three questions that pertain to the video.
-
-Respond ONLY with VALID JSON that can be parsed by JavaScript. DO NOT include any markdown, code blocks, or natural language outside the JSON.
+IMPORTANT INSTRUCTIONS:
+- Provide only JSON. DO NOT add natural language, explanations, or markdown. DO NOT ADD ANY BACK TICKS OR QUOTES SURROUNDING THE JSON.
+- DO NOT add real or fake URLs. Use the placeholder string "DUMMY_URL" for each resource's url.
+- Make sure quizzes contain at least 3 questions per module and are relevant to the resource topic.
+- Titles should be realistic and sound like existing YouTube videos or articles, so they can be searched later.
 
 Here are the course details:
-
-
-`
+`;
 
 export async function generateCourseJson(topic: string, experience: string, notes?: string) {
   const promptMod = `

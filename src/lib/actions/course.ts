@@ -6,6 +6,7 @@ import UserModel from "@/models/User";
 import CourseModel from "@/models/Course";
 import { dbConnect } from "@/lib/mongoose";
 import { Course } from "@/types/course";
+import {enrichCourseWithRealLinks} from "@/lib/google-search";
 
 interface FormState {
   success: boolean;
@@ -42,19 +43,24 @@ export async function storeCourse(prevState: FormState, formData: FormData): Pro
     };
   }
   
-  let aiGeneratedCourse;
+  let rawCourse;
   try{
-    aiGeneratedCourse = await generateCourseJson(topic, experience, notes);
+    rawCourse = await generateCourseJson(topic, experience, notes);
   } catch (err) {
     return {
       success: false,
       message: "Failed to generate course.",
     };
   }
+  
+  const enrichedCourse = await enrichCourseWithRealLinks(rawCourse);
+
+// Now enrichedCourse has real, accurate URLs from Google
+  console.log(JSON.stringify(enrichedCourse, null, 2));
 
   
   await CourseModel.create({
-    course: aiGeneratedCourse,
+    course: enrichedCourse,
     user: user._id,
   });
   

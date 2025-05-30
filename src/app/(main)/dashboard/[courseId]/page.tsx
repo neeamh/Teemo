@@ -14,6 +14,7 @@ export default async function CoursePage({
   
   // 2) Fetch your data
   const course = await getCourseById(courseId);
+  console.log(course);
   // 3) If nothing is found, throw a 404
   if (!course) notFound();
   
