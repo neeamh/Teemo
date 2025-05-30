@@ -39,7 +39,7 @@ The course should be structured in JSON format only — with no explanation or s
 You need to scrape the web to find resources that are appropriate for the modules, and then add that url. Make sure the resource exists.
 Make the quizzes a minimum of three questions that pertain to the video.
 
-Respond only with valid JSON that can be parsed by JavaScript. Do not include any markdown, code blocks, or natural language outside the JSON.
+Respond ONLY with VALID JSON that can be parsed by JavaScript. DO NOT include any markdown, code blocks, or natural language outside the JSON.
 
 Here are the course details:
 
@@ -67,6 +67,8 @@ export async function generateCourseJson(topic: string, experience: string, note
   });
   
   const raw = response.choices[0].message?.content;
+  
+  console.log(raw);
   
   try {
     return JSON.parse(raw || ""); // 👈 Final JSON output of the course

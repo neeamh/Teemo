@@ -42,7 +42,16 @@ export async function storeCourse(prevState: FormState, formData: FormData): Pro
     };
   }
   
-  const aiGeneratedCourse = await generateCourseJson(topic, experience, notes);
+  let aiGeneratedCourse;
+  try{
+    aiGeneratedCourse = await generateCourseJson(topic, experience, notes);
+  } catch (err) {
+    return {
+      success: false,
+      message: "Failed to generate course.",
+    };
+  }
+
   
   await CourseModel.create({
     course: aiGeneratedCourse,
