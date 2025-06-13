@@ -24,6 +24,7 @@ export const getUser = async (): Promise<User> => {
   }
   await dbConnect();
   const userEmail = session?.user.email;
+  
   return await UserModel.findOne({email: userEmail}) as User;
 };
 

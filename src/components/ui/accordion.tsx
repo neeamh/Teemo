@@ -5,9 +5,18 @@ import AccordionDetails from '@mui/material/AccordionDetails';
 import Typography from '@mui/material/Typography';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
-export default function AccordionItem({children, title}: {children: React.ReactNode, title: string}) {
-  return(
-    <Accordion>
+export default function AccordionItem({
+  children,
+  title,
+  className,
+  }: {
+  children: React.ReactNode;
+  title: string;
+  className?: string;
+}): JSX.Element {
+  
+  return (
+    <Accordion className={className}>
       <AccordionSummary
         expandIcon={<ExpandMoreIcon />}
         aria-controls="panel1-content"
@@ -15,10 +24,7 @@ export default function AccordionItem({children, title}: {children: React.ReactN
       >
         <Typography component="span">{title}</Typography>
       </AccordionSummary>
-      <AccordionDetails>
-        {children}
-      </AccordionDetails>
+      <AccordionDetails>{children}</AccordionDetails>
     </Accordion>
   );
-  
 }

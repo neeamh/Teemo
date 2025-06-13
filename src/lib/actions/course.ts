@@ -1,4 +1,4 @@
-'use server';
+"use server";
 
 import { generateCourseJson } from "@/lib/openai";
 import { auth } from "@/auth";
@@ -6,26 +6,29 @@ import UserModel from "@/models/User";
 import CourseModel from "@/models/Course";
 import { dbConnect } from "@/lib/mongoose";
 import { Course } from "@/types/course";
-import {enrichCourseWithRealLinks} from "@/lib/google-search";
+import { enrichCourseWithRealLinks } from "@/lib/google-search";
+import { redirect } from "next/navigation";
 
 interface FormState {
   success: boolean;
   message: string;
 }
 
-// 🟩 1. Store Course
-export async function storeCourse(prevState: FormState, formData: FormData): Promise<FormState> {
+export async function storeCourse(
+  prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const topic = formData.get("topic")?.toString().trim();
   const experience = formData.get("experience")?.toString().trim();
   const notes = formData.get("notes")?.toString().trim();
-  
+
   if (!topic || !experience) {
     return {
       success: false,
       message: "Topic and experience are required.",
     };
   }
-  
+
   const session = await auth();
   if (!session?.user?.email) {
     return {
@@ -33,7 +36,7 @@ export async function storeCourse(prevState: FormState, formData: FormData): Pro
       message: "You must be logged in to generate a course.",
     };
   }
-  
+
   await dbConnect();
   const user = await UserModel.findOne({ email: session.user.email });
   if (!user) {
@@ -42,46 +45,40 @@ export async function storeCourse(prevState: FormState, formData: FormData): Pro
       message: "User not found in database.",
     };
   }
-  
+
   let rawCourse;
-  try{
+  try {
     rawCourse = await generateCourseJson(topic, experience, notes);
-  } catch (err) {
+  } catch {
     return {
       success: false,
       message: "Failed to generate course.",
     };
   }
-  
+
   const enrichedCourse = await enrichCourseWithRealLinks(rawCourse);
 
-// Now enrichedCourse has real, accurate URLs from Google
   console.log(JSON.stringify(enrichedCourse, null, 2));
 
-  
-  await CourseModel.create({
+  const createdCourse = await CourseModel.create({
     course: enrichedCourse,
     user: user._id,
   });
-  
-  return {
-    success: true,
-    message: "Course generated and saved successfully!",
-  };
+
+  redirect(`/dashboard/${createdCourse._id}`);
 }
 
-// 🟦 2. Get All Courses for Authenticated User
 export async function getCourses(): Promise<Course[]> {
   const session = await auth();
   if (!session?.user?.email) return [];
-  
+
   await dbConnect();
-  
+
   const user = await UserModel.findOne({ email: session.user.email });
   if (!user) return [];
-  
+
   const courseDocs = await CourseModel.find({ user: user._id });
-  
+
   const courses = courseDocs.map((doc) => {
     const obj = doc.toObject();
     return {
@@ -90,22 +87,40 @@ export async function getCourses(): Promise<Course[]> {
       user: obj.user.toString(),
     };
   });
-  
+
   return courses as Course[];
 }
 
-// 🟨 3. Get Course by ID
 export async function getCourseById(courseId: string): Promise<Course | null> {
   await dbConnect();
-  
+
   const doc = await CourseModel.findById(courseId);
   if (!doc) return null;
-  
+
   const obj = doc.toObject();
-  
+
   return {
     ...obj,
     _id: obj._id.toString(),
     user: obj.user.toString(),
   } as Course;
+}
+
+export async function getCoursesSlice(start: number, end: number) {
+  await dbConnect();
+
+  const limit = end - start;
+  const courses = await CourseModel.find()
+    .skip(start)
+    .limit(limit)
+    .sort({ createdAt: -1 }); // optional: sort newest first
+
+  return courses.map((doc) => {
+    const obj = doc.toObject();
+    return {
+      ...obj,
+      _id: obj._id.toString(),
+      user: obj.user.toString(),
+    };
+  }) as Course[];
 }

@@ -1,36 +1,36 @@
 import mongoose, { Mongoose } from "mongoose";
 
 declare global {
-  var mongoose: {
-    conn: Mongoose | null;
-    promise: Promise<Mongoose> | null;
-  };
+  namespace globalThis {
+    var mongoose: {
+      conn: Mongoose | null;
+      promise: Promise<Mongoose> | null;
+    };
+  }
 }
 
-global.mongoose ||= {
+globalThis.mongoose ||= {
   conn: null,
   promise: null,
 };
 
 export async function dbConnect(): Promise<Mongoose> {
   try {
-    if (global.mongoose.conn) {
+    if (globalThis.mongoose.conn) {
       console.log("Connected from previous database");
-      return global.mongoose.conn;
+      return globalThis.mongoose.conn;
     }
-    
+
     const conString = process.env.MONGODB_URI as string;
     if (!conString) throw new Error("MONGODB_URI is not defined in .env");
-    
-    const promise = mongoose.connect(conString, {
-      autoIndex: true,
-    });
-    
-    global.mongoose = {
+
+    const promise = mongoose.connect(conString, { autoIndex: true });
+
+    globalThis.mongoose = {
       conn: await promise,
       promise,
     };
-    
+
     console.log("Newly connected to database");
     return await promise;
   } catch (error) {
@@ -40,10 +40,10 @@ export async function dbConnect(): Promise<Mongoose> {
 }
 
 export const disconnect = async (): Promise<void> => {
-  if (!global.mongoose.conn) return;
-  
+  if (!globalThis.mongoose.conn) return;
+
   await mongoose.disconnect();
-  global.mongoose.conn = null;
-  global.mongoose.promise = null;
+  globalThis.mongoose.conn = null;
+  globalThis.mongoose.promise = null;
   console.log("Disconnected from MongoDB");
 };
