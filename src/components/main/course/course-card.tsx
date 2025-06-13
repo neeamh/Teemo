@@ -6,7 +6,7 @@ export default function CourseCard({ courseObj }: { courseObj: Course }) {
   if (!course) return null;
 
   return (
-    <Link href={`/dashboard/${_id}`} className="w-full h-40">
+    <Link href={`/courses/${_id}`} className="w-full h-40">
       <div className="flex flex-col justify-between w-full h-full rounded-lg shadow-lg bg-zinc-800 p-4 hover:bg-zinc-700 transition">
         <h1 className="text-xl flex-1/2 font-semibold text-white mb-2">
           {course.title}

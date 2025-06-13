@@ -7,7 +7,7 @@ export default async function AppNav() {
   return (
     <header className="w-full p-4">
       <nav className="flex items-center justify-between">
-        <Logo href="/dashboard" />
+        <Logo href="/courses" />
         <ul className="flex gap-8 items-center">
           <li>
             <ProfileDropdown user={user} />

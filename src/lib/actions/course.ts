@@ -8,6 +8,8 @@ import { dbConnect } from "@/lib/mongoose";
 import { Course } from "@/types/course";
 import { enrichCourseWithRealLinks } from "@/lib/google-search";
 import { redirect } from "next/navigation";
+import { cache } from "react";
+import { revalidatePath, unstable_cache as nextCache } from "next/cache";
 
 interface FormState {
   success: boolean;
@@ -65,62 +67,69 @@ export async function storeCourse(
     user: user._id,
   });
 
+  revalidatePath("/courses");
   redirect(`/dashboard/${createdCourse._id}`);
 }
 
-export async function getCourses(): Promise<Course[]> {
-  const session = await auth();
-  if (!session?.user?.email) return [];
+export const getCourses = nextCache(
+  cache(async function getCourses(): Promise<Course[]> {
+    const session = await auth();
+    if (!session?.user?.email) return [];
 
-  await dbConnect();
+    await dbConnect();
 
-  const user = await UserModel.findOne({ email: session.user.email });
-  if (!user) return [];
+    const user = await UserModel.findOne({ email: session.user.email });
+    if (!user) return [];
 
-  const courseDocs = await CourseModel.find({ user: user._id });
+    const courseDocs = await CourseModel.find({ user: user._id });
 
-  const courses = courseDocs.map((doc) => {
+    const courses = courseDocs.map((doc) => {
+      const obj = doc.toObject();
+      return {
+        ...obj,
+        _id: obj._id.toString(),
+        user: obj.user.toString(),
+      };
+    });
+
+    return courses as Course[];
+  }),
+);
+
+export const getCourseById = nextCache(
+  cache(async function getCourseById(courseId: string): Promise<Course | null> {
+    await dbConnect();
+
+    const doc = await CourseModel.findById(courseId);
+    if (!doc) return null;
+
     const obj = doc.toObject();
+
     return {
       ...obj,
       _id: obj._id.toString(),
       user: obj.user.toString(),
-    };
-  });
+    } as Course;
+  }),
+);
 
-  return courses as Course[];
-}
+export const getCoursesSlice = nextCache(
+  cache(async function getCoursesSlice(start: number, end: number) {
+    await dbConnect();
 
-export async function getCourseById(courseId: string): Promise<Course | null> {
-  await dbConnect();
+    const limit = end - start;
+    const courses = await CourseModel.find()
+      .skip(start)
+      .limit(limit)
+      .sort({ createdAt: -1 }); // optional: sort newest first
 
-  const doc = await CourseModel.findById(courseId);
-  if (!doc) return null;
-
-  const obj = doc.toObject();
-
-  return {
-    ...obj,
-    _id: obj._id.toString(),
-    user: obj.user.toString(),
-  } as Course;
-}
-
-export async function getCoursesSlice(start: number, end: number) {
-  await dbConnect();
-
-  const limit = end - start;
-  const courses = await CourseModel.find()
-    .skip(start)
-    .limit(limit)
-    .sort({ createdAt: -1 }); // optional: sort newest first
-
-  return courses.map((doc) => {
-    const obj = doc.toObject();
-    return {
-      ...obj,
-      _id: obj._id.toString(),
-      user: obj.user.toString(),
-    };
-  }) as Course[];
-}
+    return courses.map((doc) => {
+      const obj = doc.toObject();
+      return {
+        ...obj,
+        _id: obj._id.toString(),
+        user: obj.user.toString(),
+      };
+    }) as Course[];
+  }),
+);

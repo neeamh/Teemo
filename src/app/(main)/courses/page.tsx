@@ -12,7 +12,7 @@ export default async function CoursesPage({
 }) {
   const resolvedSearchParams = await searchParams;
   const page = parseInt(resolvedSearchParams.page || "1");
-  const limit = 4;
+  const limit = 6;
 
   if (isNaN(page) || page < 1) redirect("/courses?page=1");
 

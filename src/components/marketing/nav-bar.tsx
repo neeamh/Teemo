@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import { auth } from "@/auth";
-import Image from "next/image";
 export default async function NavBar() {
   const session = await auth();
   let user;
@@ -29,8 +28,8 @@ export default async function NavBar() {
         <ul className=" w-1/3 flex justify-end gap-8">
           {user ? (
             <li>
-              <Link href="/dashboard">
-                <Image
+              <Link href="/courses">
+                <img
                   src={user.image as string}
                   alt={user.name as string}
                   width={40}
