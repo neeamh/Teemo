@@ -14,7 +14,6 @@ export async function fetchResourceURL(query: string) {
   );
 
   const firstResult = searchResults.data.items?.[0];
-  console.log(firstResult);
 
   if (!firstResult) {
     return {

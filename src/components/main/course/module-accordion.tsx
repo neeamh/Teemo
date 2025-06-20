@@ -1,5 +1,6 @@
 import AccordionItem from "@/components/ui/accordion";
 import { Module, Resource } from "@/types/course";
+import ModuleQuiz from "@/components/main/course/quiz/module-quiz";
 
 export default function ModuleAccordion({ module }: { module: Module }) {
   return (
@@ -23,6 +24,9 @@ export default function ModuleAccordion({ module }: { module: Module }) {
             </a>
           </div>
         ))}
+        <div>
+          <ModuleQuiz />
+        </div>
       </div>
     </AccordionItem>
   );

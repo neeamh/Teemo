@@ -41,19 +41,24 @@ IMPORTANT INSTRUCTIONS:
 - DO NOT add real or fake URLs. Use the placeholder string "DUMMY_URL" for each resource's url.
 - Make sure quizzes contain at least 3 questions per module and are relevant to the resource topic.
 - Titles should be realistic and sound like existing YouTube videos or articles, so they can be searched later.
+- Don't hesitate to add a multitude of modules: minimum of 5 modules
 
 Here are the course details:
 `;
 
-export async function generateCourseJson(topic: string, experience: string, notes?: string) {
+export async function generateCourseJson(
+  topic: string,
+  experience: string,
+  notes?: string,
+) {
   const promptMod = `
     Topic: ${topic}
     Experience: ${experience}
     Notes: ${notes}
   `;
-  
+
   const finalPrompt = initialPrompt + promptMod;
-  
+
   const response = await client.chat.completions.create({
     model: "gpt-4o",
     messages: [
@@ -64,11 +69,11 @@ export async function generateCourseJson(topic: string, experience: string, note
     ],
     temperature: 0.7,
   });
-  
+
   const raw = response.choices[0].message?.content;
-  
+
   console.log(raw);
-  
+
   try {
     return JSON.parse(raw || ""); // 👈 Final JSON output of the course
   } catch (err) {

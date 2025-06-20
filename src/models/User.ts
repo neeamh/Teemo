@@ -4,6 +4,7 @@ const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true },
   name: String,
   image: String,
+  _id: String,
 });
 
 const UserModel = mongoose.models?.User || mongoose.model("User", userSchema);
