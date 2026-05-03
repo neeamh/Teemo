@@ -1,50 +1,77 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import { auth } from "@/auth";
+
 export default async function NavBar() {
   const session = await auth();
-  let user;
-  if (session) {
-    user = session.user;
-  }
+  const user = session?.user;
 
   return (
-    <header className="w-full p-4 border-b border-gray-200">
-      <nav className="flex w-full items-center">
-        <div className="w-1/3">
+    <header className="sticky top-0 z-50 w-full border-b border-zinc-800/60 bg-zinc-950/80 backdrop-blur-md">
+      <nav className="flex w-full items-center max-w-7xl mx-auto px-6 py-3">
+        <div className="flex-1">
           <Logo />
         </div>
-        <ul className=" w-1/3 flex gap-16 justify-center">
+        <ul className="hidden md:flex gap-10 justify-center flex-1">
           <li>
-            <Link href="/pricing">Pricing</Link>
+            <Link
+              href="/pricing"
+              className="text-zinc-400 hover:text-white text-sm font-medium transition-colors"
+            >
+              Pricing
+            </Link>
           </li>
           <li>
-            <Link href="/about-us">About Us</Link>
+            <Link
+              href="/about-us"
+              className="text-zinc-400 hover:text-white text-sm font-medium transition-colors"
+            >
+              About
+            </Link>
           </li>
           <li>
-            <Link href="/contact-us">Contact Us</Link>
+            <Link
+              href="/contact-us"
+              className="text-zinc-400 hover:text-white text-sm font-medium transition-colors"
+            >
+              Contact
+            </Link>
           </li>
         </ul>
-        <ul className=" w-1/3 flex justify-end gap-8">
+        <ul className="flex justify-end flex-1 gap-3 items-center">
           {user ? (
             <li>
-              <Link href="/courses">
+              <Link
+                href="/courses"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 transition-colors text-sm font-medium text-white"
+              >
                 <img
                   src={user.image as string}
                   alt={user.name as string}
-                  width={40}
-                  height={40}
+                  width={24}
+                  height={24}
                   className="rounded-full"
                 />
+                Dashboard
               </Link>
             </li>
           ) : (
             <>
               <li>
-                <Link href="/sign-in">Sign In</Link>
+                <Link
+                  href="/sign-in"
+                  className="text-zinc-400 hover:text-white text-sm font-medium transition-colors px-3 py-1.5"
+                >
+                  Sign In
+                </Link>
               </li>
               <li>
-                <Link href="/register">Register</Link>
+                <Link
+                  href="/register"
+                  className="px-4 py-2 bg-yellow-400 hover:bg-yellow-300 text-zinc-900 font-bold rounded-lg text-sm transition-colors"
+                >
+                  Get Started
+                </Link>
               </li>
             </>
           )}

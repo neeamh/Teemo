@@ -147,6 +147,24 @@ export const getCourseById = cache(async function getCourseById(
   }
 });
 
+export async function getTotalCoursesCount(): Promise<number> {
+  try {
+    const session = await auth();
+    if (!session?.user?.email) return 0;
+
+    await dbConnect();
+
+    const user: User | null = await UserModel.findOne({
+      email: session.user.email,
+    });
+    if (!user) return 0;
+
+    return await CourseModel.countDocuments({ user: user.id });
+  } catch {
+    return 0;
+  }
+}
+
 export async function getCoursesSlice(
   start: number,
   end: number,
