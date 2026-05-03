@@ -33,7 +33,7 @@ export interface CourseContent {
 }
 
 export interface Course {
-  id: string;
+  _id: string;
   user: string;
   course: CourseContent;
 }
